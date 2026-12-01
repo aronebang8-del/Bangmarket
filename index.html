@@ -727,7 +727,7 @@ document.addEventListener('click',e=>{if(Date.now()-SFX.last<90)return;const b=e
 function addCart(p,color,size,qty){qty=qty||p.moq;if(qty>avl(p,color,size))return toastS(stockMsg(p,color,size,qty));const k=p.id+color+size;const f=st.cart.find(x=>x.k===k);f?f.q+=qty:st.cart.push({k,id:p.id,color,size,q:qty});renderTabs();sfx('add');addFx();toast(qty+' pcs ajoutées au panier')}
 function addMulti(p){const lines=mxCells(p).map(([c,z])=>[c,z,mxGet(c,z)]).filter(l=>l[2]>0);for(const [c,z,q] of lines){if(q>avl(p,c,z)){toastS(stockMsg(p,c,z,q));mxClamp(p);drawDetail();return}}let n=0;lines.forEach(([c,z,q])=>{const k=p.id+c+z,f=st.cart.find(x=>x.k===k);f?f.q+=q:st.cart.push({k,id:p.id,color:c,size:z,q});n+=q});mxReset(p);renderTabs();sfx('add');addFx();toast(n+' pcs ajoutées au panier ('+lines.length+' ligne'+(lines.length>1?'s':'')+')');drawDetail()}
 function list(){let l=P.filter(p=>(!st.cat||(st.cat==='nouveautes'?p.nw:p.c===st.cat))&&(!st.cat||!st.sub||p.sc===st.sub)&&(!st.favOnly||st.fav.has(p.id))&&p.n.toLowerCase().includes(st.q.toLowerCase().trim()));if(st.sortBy==='asc')l=[...l].sort((a,b)=>pr(a)-pr(b));else if(st.sortBy==='desc')l=[...l].sort((a,b)=>pr(b)-pr(a));else if(st.sortBy==='az')l=[...l].sort((a,b)=>a.n.localeCompare(b.n));return l}
-function cards(l){l=l||list();return l.length?l.map((p,i)=>`<div class="pc ${isOut(p)?'out':''} ${ANIM?'in':''}" style="--i:${Math.min(i,11)}"><button style="display:block;width:100%;text-align:left" data-open="${p.id}"><div class="im">${isOut(p)?'<span class="sold">ÉPUISÉ</span>':''}${D[p.id]?`<em class="off">-${pctS(D[p.id])}%</em>`:''}${g(p.t,p.col)}</div><div class="n">${p.n}</div><div class="stk" data-stk="${p.id}">${stkInner(p)}</div></button><button class="h" data-fav="${p.id}">${st.fav.has(p.id)?'♥':'♡'}</button><div class="r"><span><b>${fmt(pr(p))}<small>/pc</small></b>${D[p.id]?`<s>${fmt(p.p)}</s>`:''}<em class="moq">MOQ ${p.moq} · ${fmt(moqTot(p))}</em>${tb(p).on?`<em class="moq bulk">${tb(p).min}+ pcs · ${fmt(unitAt(p,tb(p).min))}/pc</em>`:''}</span><button class="plus" data-add="${p.id}" aria-label="Choisir les options">+</button></div></div>`).join(''):'<div class="empty">No products found. Try another search or category.</div>'}
+function cards(l){l=l||list();return l.length?l.map((p,i)=>`<div class="pc ${isOut(p)?'out':''} ${ANIM?'in':''}" style="--i:${Math.min(i,11)}"><button style="display:block;width:100%;text-align:left" data-open="${p.id}"><div class="im">${isOut(p)?'<span class="sold">ÉPUISÉ</span>':''}${D[p.id]?`<em class="off">-${pctS(D[p.id])}%</em>`:''}${g(p.t,p.col)}</div><div class="n">${p.n}</div><div class="stk" data-stk="${p.id}">${stkInner(p)}</div></button><button class="h" data-fav="${p.id}">${st.fav.has(p.id)?'♥':'♡'}</button><div class="r"><span><b>${fmt(pr(p))}<small>/pc</small></b>${D[p.id]?`<s>${fmt(p.p)}</s>`:''}<em class="moq">MOQ ${p.moq} · ${fmt(moqTot(p))}</em>${tb(p).on?`<em class="moq bulk">${tb(p).min}+ pcs · ${fmt(unitAt(p,tb(p).min))}/pc</em>`:''}</span><button class="plus" data-add="${p.id}" aria-label="Choisir les options">+</button></div></div>`).join(''):'<div class="empty">Aucun produit disponible pour le moment. Revenez très bientôt !</div>'}
 function renderHome(){ANIM=true;
 $('#scroll').innerHTML=`<div class="hdr"><div class="l3w" id="l3w" role="img" aria-label="Bang Market"><div class="l3" id="l3"><div class="l3i" id="l3i">${Array.from({length:9},(_,k)=>`<i style="--z:${-k*1.4}px"></i>`).join('')}<i class="f"></i><u></u></div></div></div><div style="display:flex;gap:8px"><button class="bell" id="snd" aria-label="Son">${sndIcon()}</button><button class="bell" id="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2" stroke-linecap="round"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>${st.notif?'<i class="dot"></i>':''}</button></div></div>
 <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="q" placeholder="Rechercher un article, une catégorie…" value="${st.q.replace(/"/g,'&quot;')}"><button id="sort" aria-label="Sort" style="${st.sortBy!=='default'?'color:var(--or)':''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><div class="srt" id="srt"><p>Trier par</p>${[['default','Mis en avant'],['asc','Prix croissant'],['desc','Prix décroissant'],['az','Nom : A à Z']].map(o=>`<button data-sb="${o[0]}" class="${st.sortBy===o[0]?'on':''}">${o[1]}</button>`).join('')}</div></div>
@@ -760,7 +760,7 @@ function tick(){const e=$('#cd'),all=[...document.querySelectorAll('[data-end]')
  let over=false;all.forEach(x=>{const s=Math.max(0,Math.floor((+x.dataset.end-Date.now())/1000));x.textContent=f(s);if(!s)over=true});
  if(over&&st.view==='offers'){clearInterval(st.ti);renderOffers()}}
 function renderProfile(){const sub=cartSub(),sv=bulkSaved(),g0=st.guide;st.guide=null;
-const ex=P.find(p=>!D[p.id]&&pr(p)>=4)||P[0],u100=Math.max(.1,r2(pr(ex)-BULK.off));
+const ex=P.find(p=>!D[p.id]&&pr(p)>=4)||P[0]||{p:4,net:4,id:0},u100=Math.max(.1,r2(pr(ex)-BULK.off));
 const row=(ic,t,sm,a)=>`<button class="pf-row" data-a="${a}"><span class="pi">${ic}</span><span class="pt"><b>${t}</b><small>${sm}</small></span><i>›</i></button>`;
 const acc=(id,ic,t,body,open)=>`<details id="g-${id}" ${open?'open':''}><summary><span class="pi">${ic}</span>${t}</summary><div class="bd">${body}</div></details>`;
 $('#scroll').innerHTML=`<div class="pf">
@@ -1120,7 +1120,7 @@ async function syncCatalog(){
   if(error)({data,error}=await sb.from('products').select('id,name,category,subcategory,price,moq,variants(color,size,stock,reserved)').order('id'));
   if(error)({data,error}=await sb.from('products').select('id,name,category,subcategory,price,moq,variants(color,size,stock),product_images(color,path,is_main)').order('id'));
   if(error)({data,error}=await sb.from('products').select('id,name,category,subcategory,price,moq,variants(color,size,stock)').order('id'));
-  if(error||!data||!data.length)return; /* base vide ou injoignable : on garde l'affichage actuel */
+  if(error||!data)return; /* injoignable : on garde l'affichage actuel. Base vide = boutique vide (produits supprimés) */
   let cats=[],subs=[];try{const a1=await sb.from('categories').select('*').order('position').order('created_at'),b1=await sb.from('subcategories').select('category,slug,name,photo').order('id');if(!a1.error&&a1.data)cats=a1.data;if(!b1.error&&b1.data)subs=b1.data}catch(e){}
   let sets=null;try{const s1=await sb.from('shop_settings').select('*').eq('id',1).maybeSingle();if(!s1.error&&s1.data)sets=s1.data}catch(e){}
   let promos=null;try{const p1=await sb.from('promos').select('code,rate,min_qty,image,ends_at').eq('active',true).order('created_at');if(!p1.error&&p1.data)promos=p1.data}catch(e){}
@@ -1157,12 +1157,12 @@ async function syncCatalog(){
   if(sch&&!first)setTimeout(()=>{try{render();drawDetail()}catch(e){}},0);
   if(pch){if(st.coupon&&!COUPONS[st.coupon])st.coupon='';try{window.lefeSync&&window.lefeSync()}catch(e){}if(!first&&st.view==='offers')setTimeout(()=>{try{renderOffers()}catch(e){}},0)}
   if(!first&&catChanged&&st.view==='home')setTimeout(()=>{try{render()}catch(e){}},0);
-  if(first){try{cvRehydrate()}catch(e){}st.cur=P.find(p=>p.id===st.cur.id)||P[0];render();drawDetail();return}
+  if(first){try{cvRehydrate()}catch(e){}st.cur=P.find(p=>p.id===st.cur.id)||P[0]||st.cur;render();drawDetail();return}
   /* Mise à jour en direct, sans recharger la page ni perdre ce que le client est en train de faire */
   const ids=new Set(keep.map(p=>p.id)),n0=st.cart.length;
   st.cart=st.cart.filter(x=>ids.has(x.id));
   const det=$('#det'),open=det&&det.classList.contains('open');
-  if(!P.find(p=>p.id===st.cur.id)){st.cur=P[0];if(open)det.classList.remove('open')}
+  if(!P.find(p=>p.id===st.cur.id)){st.cur=P[0]||st.cur;if(open)det.classList.remove('open')}
   renderTabs();
   if(st.view==='home'&&$('#grid'))refreshGrid();
   else if(st.view==='offers')renderOffers();
